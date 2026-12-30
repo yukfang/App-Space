@@ -3,7 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { STORAGE_PATH } = require('../constants');
 
-const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const ROOM_NAME_RE = /^[\p{L}\p{N}_\- ]{1,128}$/u;
  
 class RoomStore {
