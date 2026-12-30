@@ -17,7 +17,8 @@ const delayms = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 require('dotenv').config();
 
 const koaApp = new Koa();
-koaApp.use(bodyParser({ jsonLimit: '50mb' }))
+// room uploads send files as base64 JSON: 50MB file is ~67MB encoded
+koaApp.use(bodyParser({ jsonLimit: '70mb' }))
 
 // logger
 koaApp.use(async (ctx, next) => {

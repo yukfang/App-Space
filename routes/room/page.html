@@ -84,7 +84,7 @@
     <section class="col" id="col-image">
         <div class="col-head">IMAGE</div>
         <div class="dropzone" id="dzImage">
-            <div>Click or drag to upload images</div>
+            <div>Click, drag or paste to upload images</div>
             <input type="file" id="fileImage" accept="image/*" multiple style="display:none">
         </div>
         <div class="col-body"><div class="empty">Empty</div></div>
@@ -122,7 +122,7 @@
 <div id="toast"></div>
 <script>
 (function () {
-    const MAX_FILE_BYTES = 25 * 1024 * 1024;
+    const MAX_FILE_BYTES = 50 * 1024 * 1024;
     const roomName = decodeURIComponent(location.pathname.replace(/^\/room\//, '')).replace(/\/+$/, '');
     const sender = (crypto.randomUUID) ? crypto.randomUUID() : 'client-' + Math.random().toString(36).slice(2);
 
@@ -525,8 +525,26 @@
         });
     });
 
+    // paste anywhere (including the text box) uploads clipboard images; plain text pastes normally
+    document.addEventListener('paste', function (e) {
+        if (modalState || !e.clipboardData) return;
+        const files = Array.prototype.slice.call(e.clipboardData.files || []);
+        if (!files.length) return;
+        e.preventDefault();
+        files.forEach(function (f) {
+            const isImage = f.type.indexOf('image/') === 0;
+            let file = f;
+            // screenshots arrive with a generic name like "image.png"
+            if (isImage && (!f.name || f.name === 'image.png')) {
+                const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+                file = new File([f], 'pasted-' + Date.now() + '.' + ext, { type: f.type });
+            }
+            uploadFile(file, isImage ? 'image' : 'file');
+        });
+    });
+
     async function uploadFile(file, type) {
-        if (file.size > MAX_FILE_BYTES) { toast('File must be 25MB or smaller'); return; }
+        if (file.size > MAX_FILE_BYTES) { toast('File must be ' + (MAX_FILE_BYTES / 1024 / 1024) + 'MB or smaller'); return; }
         let b64;
         try {
             b64 = await readAsBase64(file);
